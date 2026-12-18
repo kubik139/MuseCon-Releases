@@ -1,0 +1,21 @@
+name: Publish MuseCon desktop
+on:
+  push:
+    branches: [stage-v1.0.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          for file in MuseCon-arm64.dmg MuseCon-x64.dmg MuseCon-Setup-x64.exe; do
+            cat parts/"$file".* > "$file"
+          done
+          sha256sum --strict -c SHA256SUMS.txt
+          gh release upload v1.0.0 *.exe *.dmg SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
